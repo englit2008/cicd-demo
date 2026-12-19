@@ -9,6 +9,11 @@ FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
+# pip is only needed at build time; removing it shrinks the attack surface
+# (pip vendors its own urllib3, which carried fixable CVEs)
+RUN python -m pip uninstall -y pip \
+    && rm -rf /usr/local/lib/python3.13/ensurepip
+
 # Run as a non-root user
 RUN useradd --create-home --uid 10001 appuser
 WORKDIR /app
